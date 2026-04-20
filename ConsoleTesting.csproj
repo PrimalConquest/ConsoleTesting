@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+	  <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+	<PropertyGroup>
+		<PluginFolder>Plugins</PluginFolder>
+		<SharedFolder>..\Shared</SharedFolder>
+	</PropertyGroup>
+
+	<!-- Dynamic Plugin References -->
+	<ItemGroup>
+		<PluginNames Include="SimulationEngine.dll" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PluginFiles Include="@(PluginNames->'$(SharedFolder)\%(Identity)')" />
+	</ItemGroup>
+
+	<Target Name="ImportFromShared" BeforeTargets="ResolveReferences" >
+		<Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(PluginFolder)" SkipUnchangedFiles="true"/>
+	</Target>
+
+	<ItemGroup>
+		<PluginDlls Include="$(PluginFolder)\*.dll" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="@(PluginDlls->'%(Filename)')">
+			<HintPath>%(PluginDlls.FullPath)</HintPath>
+		</Reference>
+	</ItemGroup>
+
+	<!-- Hard References from Pakckages -->
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+	</ItemGroup>
+	
+</Project>
